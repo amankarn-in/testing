@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectHighlights from '../components/ProjectHighlights.astro';
+---
+
+<BaseLayout
+  title="Projects | Aman Karn"
+  description="Selected integration work by Aman Karn, including Odoo CRM connectors, OpenCart integration, and ERP data pipelines."
+>
+  <section class="page-intro">
+    <h1>Projects and integration work</h1>
+    <p>My work across CRM, commerce, and ERP reporting, with notes on the design decisions these systems require.</p>
+  </section>
+  <ProjectHighlights showDetails />
+</BaseLayout>

@@ -24,6 +24,10 @@ jobs:
 
       - name: Install, build, and upload
         uses: withastro/action@v3
+        with:
+          node-version: '22'
+        env:
+          PUBLIC_CONTACT_PROXY_URL: ${{ vars.PUBLIC_CONTACT_PROXY_URL }}
 
   deploy:
     needs: build

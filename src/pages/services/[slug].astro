@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { services } from '../../data/services';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+const { service } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<BaseLayout title={`${service.title} | Aman Karn`} description={service.description}>
+  <section class="page-intro">
+    <nav aria-label="Breadcrumb"><a href={`${base}services/`}>Services</a> / <span>{service.title}</span></nav>
+    <h1>{service.title}</h1>
+    <p>{service.introduction}</p>
+  </section>
+  <div class="feature-grid">
+    <section class="surface-card">
+      <h2>What I can help with</h2>
+      <ul class="detail-list">{service.requests.map((request) => <li>{request}</li>)}</ul>
+    </section>
+    <section class="surface-card">
+      <h2>What we agree to deliver</h2>
+      <p>The exact deliverables depend on your project. A typical scope includes the following.</p>
+      <ul class="detail-list">{service.deliverables.map((deliverable) => <li>{deliverable}</li>)}</ul>
+    </section>
+  </div>
+  <section class="page-intro">
+    <h2>Relevant work</h2>
+    <p><a href={`${base}projects/${service.related}/`}>{service.relatedTitle}</a></p>
+  </section>
+  <section class="contact-cta">
+    <h2>Discuss your requirements</h2>
+    <p>{service.questions}</p>
+    <a class="btn btn-primary" href={`${base}contact/`}>Discuss a project</a>
+  </section>
+</BaseLayout>

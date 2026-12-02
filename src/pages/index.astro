@@ -2,49 +2,73 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import ExpertiseGrid from '../components/ExpertiseGrid.astro';
-import StackClusters from '../components/StackClusters.astro';
-import ExperienceTimeline from '../components/ExperienceTimeline.astro';
+import ProjectHighlights from '../components/ProjectHighlights.astro';
 import BlogPreview from '../components/BlogPreview.astro';
 import DocsPreview from '../components/DocsPreview.astro';
+import ServiceGrid from '../components/ServiceGrid.astro';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
 );
-const latestPosts = posts.slice(0, 3);
 
 const docs = (await getCollection('docs', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
 );
-const featuredDocs = docs.filter((doc) => doc.data.featured).slice(0, 3);
-const docsForPreview = featuredDocs.length > 0 ? featuredDocs : docs.slice(0, 3);
+const docsForPreview = [...docs.filter((doc) => doc.data.featured), ...docs.filter((doc) => !doc.data.featured)];
 const rawBase = import.meta.env.BASE_URL;
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 ---
 
 <BaseLayout
-  title="Aman Karn | Senior Odoo Integration Engineer"
-  description="Personal engineering portfolio focused on Odoo integrations, backend reliability, and integration architecture."
+  title="Aman Karn | Odoo, Python Backends & ERP Integrations"
+  description="Aman Karn builds Odoo applications, Python backends, and integrations for CRM, commerce, and analytics. Available for freelance and contract work."
 >
   <Hero />
 
-  <section class="trust-strip" aria-label="Trust areas">
-    <p>Idempotent Integrations</p>
-    <p>Webhook-Driven Systems</p>
-    <p>Queue-Orchestrated Workflows</p>
-    <p>Production Observability</p>
+  <section>
+    <div class="section-heading">
+      <h2>Selected projects</h2>
+      <a href={`${base}projects/`}>All projects</a>
+    </div>
+    <ProjectHighlights />
   </section>
 
-  <ExpertiseGrid />
-  <StackClusters />
-  <ExperienceTimeline />
-  <BlogPreview posts={latestPosts} />
+  <section>
+    <div class="section-heading">
+      <h2>What I work on</h2>
+      <a href={`${base}services/`}>Explore services</a>
+    </div>
+    <ServiceGrid />
+  </section>
+
+  <section class="experience-summary">
+    <div>
+      <p class="section-label">Experience</p>
+      <h2>From business workflows to connected systems.</h2>
+    </div>
+    <div>
+      <p>At Webkul, I worked on Odoo customization and integrations across CRM, commerce, and reporting. My earlier experience includes a Python Developer internship at Mobiloitte.</p>
+      <a href={`${base}about/`}>More about my background</a>
+    </div>
+  </section>
+
+  <BlogPreview posts={posts} />
   <DocsPreview docs={docsForPreview} />
 
+  <section class="experience-summary">
+    <div>
+      <p class="section-label">Currently exploring</p>
+      <h2>Going deeper into data engineering.</h2>
+    </div>
+    <div>
+      <p>ERP reporting and Snowflake pipelines sparked my interest in warehouse modeling, orchestration, and data quality. I’m studying these areas in depth and will publish projects as I complete them.</p>
+      <a href={`${base}projects/erp-reporting/`}>Read about my ERP data work</a>
+    </div>
+  </section>
+
   <section class="contact-cta">
-    <p class="section-label">Contact</p>
-    <h2>Available for ERP Integration & Backend Architecture Roles</h2>
-    <p>Available for backend integration roles and ERP architecture projects.</p>
+    <h2>Open to freelance and contract work</h2>
+    <p>Get in touch about Odoo customization, Python backends, or making existing systems work together. I’m also open to full-time backend and integration roles.</p>
     <a class="btn btn-primary" href={`${base}contact/`}>Get in touch</a>
   </section>
 </BaseLayout>

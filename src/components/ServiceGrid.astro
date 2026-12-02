@@ -1,0 +1,20 @@
+---
+import { services } from '../data/services';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<div class="service-grid">
+  {services.map((service) => (
+    <article class="surface-card service-card">
+      <h3><a href={`${base}services/${service.slug}/`}>{service.title}</a></h3>
+      <p>{service.description}</p>
+    </article>
+  ))}
+</div>
+
+<style>
+  .service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 0.85rem; }
+  .service-card { padding: 1.2rem; }
+  .service-card h3 a { color: var(--text); }
+  .service-card p { color: var(--text-muted); }
+</style>

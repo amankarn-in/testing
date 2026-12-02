@@ -10,7 +10,7 @@ export async function GET(context: { site: URL | undefined }) {
   const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
   return rss({
-    title: 'Senior Odoo Integration Engineer Blog',
+    title: 'Aman Karn | Engineering Notes',
     description: 'Production-focused architecture notes for Odoo and ERP integration engineering.',
     site: context.site ?? new URL('https://amankarn.github.io'),
     items: posts.map((post) => {

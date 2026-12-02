@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ServiceGrid from '../components/ServiceGrid.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<BaseLayout title="Odoo & Python Development Services | Aman Karn" description="Freelance Odoo module development, setup, customization, migration, API integrations, Django applications, and FastAPI services.">
+  <section class="page-intro">
+    <h1>Development services</h1>
+    <p>I take on freelance and contract projects for Odoo, Python backends, and system integrations. Select a service to see the work I can help with and how to scope a project.</p>
+  </section>
+  <section aria-labelledby="services-heading">
+    <h2 id="services-heading" class="section-heading">What I work on</h2>
+    <ServiceGrid />
+  </section>
+  <section class="contact-cta">
+    <h2>Have an existing application?</h2>
+    <p>Share the current setup, the problem you are trying to solve, and your timeline. I can discuss a focused change, a new module, or ongoing development.</p>
+    <a class="btn btn-primary" href={`${base}contact/`}>Discuss a project</a>
+  </section>
+</BaseLayout>

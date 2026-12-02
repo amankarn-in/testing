@@ -1,29 +1,33 @@
 ---
-// Public endpoint only. Worker route should be mounted at /contact in production.
-const endpoint = import.meta.env.PUBLIC_CONTACT_PROXY_URL ?? '/contact';
+interface Props {
+  endpoint: string;
+}
+
+const { endpoint } = Astro.props;
 ---
 
 <article class="surface-card contact-form-v2" aria-label="Contact form">
-  <h2>Message Pipeline</h2>
-  <form id="contact-form-v2" data-endpoint={endpoint} novalidate>
+  <h2>Send a message</h2>
+  <noscript><p>Use the email address above to get in touch.</p></noscript>
+  <form id="contact-form-v2" data-endpoint={endpoint} hidden>
     <div class="field-grid">
       <label for="contact-name">name</label>
-      <input id="contact-name" name="name" type="text" autocomplete="name" required />
+      <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="120" required />
     </div>
 
     <div class="field-grid">
       <label for="contact-email">email</label>
-      <input id="contact-email" name="email" type="email" autocomplete="email" required />
+      <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="160" required />
     </div>
 
     <div class="field-grid">
       <label for="contact-subject">subject</label>
-      <input id="contact-subject" name="subject" type="text" required />
+      <input id="contact-subject" name="subject" type="text" maxlength="180" required />
     </div>
 
     <div class="field-grid">
       <label for="contact-message">message</label>
-      <textarea id="contact-message" name="message" rows="6" required></textarea>
+      <textarea id="contact-message" name="message" rows="6" maxlength="4000" required></textarea>
     </div>
 
     <div class="field-grid honeypot" aria-hidden="true">
@@ -45,12 +49,13 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_PROXY_URL ?? '/contact';
   const stateNode = document.getElementById('contact-form-state');
 
   if (form instanceof HTMLFormElement && submitButton instanceof HTMLButtonElement && stateNode instanceof HTMLParagraphElement) {
-    const setState = (state, message = '') => {
+    let pendingSubmission: { fingerprint: string; requestId: string; timestamp: string } | undefined;
+    const setState = (state: string, message = '') => {
       stateNode.dataset.state = state;
       stateNode.textContent = message;
     };
 
-    const setSubmitting = (isSubmitting) => {
+    const setSubmitting = (isSubmitting: boolean) => {
       submitButton.disabled = isSubmitting;
       submitButton.textContent = isSubmitting ? 'Sending...' : 'Send Message';
       form.setAttribute('aria-busy', String(isSubmitting));
@@ -65,8 +70,10 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_PROXY_URL ?? '/contact';
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (submitButton.disabled || !form.reportValidity()) return;
 
-      const endpoint = form.dataset.endpoint || '/contact';
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) return;
       const formData = new FormData(form);
 
       // Honeypot trap: silently accept to avoid bot feedback loops.
@@ -76,19 +83,24 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_PROXY_URL ?? '/contact';
         return;
       }
 
-      const payload = {
-        requestId: generateRequestId(),
+      const fields = {
         name: String(formData.get('name') ?? '').trim(),
         email: String(formData.get('email') ?? '').trim(),
         subject: String(formData.get('subject') ?? '').trim(),
-        message: String(formData.get('message') ?? '').trim(),
-        timestamp: new Date().toISOString()
+        message: String(formData.get('message') ?? '').trim()
       };
 
-      if (!payload.name || !payload.email || !payload.subject || !payload.message) {
+      if (!fields.name || !fields.email || !fields.subject || !fields.message) {
         setState('error', 'All fields are required.');
         return;
       }
+
+      // Retrying the same message keeps its identity after a lost response.
+      const fingerprint = JSON.stringify(fields);
+      if (pendingSubmission?.fingerprint !== fingerprint) {
+        pendingSubmission = { fingerprint, requestId: generateRequestId(), timestamp: new Date().toISOString() };
+      }
+      const payload = { ...fields, requestId: pendingSubmission.requestId, timestamp: pendingSubmission.timestamp };
 
       setSubmitting(true);
       setState('sending', 'Submitting message...');
@@ -100,22 +112,26 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_PROXY_URL ?? '/contact';
             'content-type': 'application/json',
             accept: 'application/json'
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(15000)
         });
 
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
+        if (!response.ok || data?.ok !== true) {
           throw new Error(typeof data?.error === 'string' ? data.error : 'Submission failed.');
         }
 
         form.reset();
+        pendingSubmission = undefined;
         setState('success', data?.status === 'duplicate' ? 'Already received. No duplicate created.' : 'Message sent successfully.');
       } catch (error) {
-        setState('error', error instanceof Error ? error.message : 'Submission failed.');
+        setState('error', 'Unable to confirm delivery. Retry this message or email dev@amankarn.in.');
       } finally {
         setSubmitting(false);
       }
     });
+
+    form.hidden = false;
   }
 </script>
 
@@ -130,7 +146,7 @@ const endpoint = import.meta.env.PUBLIC_CONTACT_PROXY_URL ?? '/contact';
     letter-spacing: 0.02em;
   }
 
-  #contact-form-v2 {
+  #contact-form-v2:not([hidden]) {
     display: grid;
     gap: 0.7rem;
   }

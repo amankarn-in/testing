@@ -5,7 +5,7 @@ pubDate: 2026-07-29
 category: "Architecture"
 tags: ["Docker", "DevOps", "Containerization", "Infrastructure", "CheatSheet"]
 draft: false
-featured: true
+featured: false
 ---
 
 This document defines a baseline reference for Docker architecture, components, and commands based on standard DevOps practices[cite: 1, 2].

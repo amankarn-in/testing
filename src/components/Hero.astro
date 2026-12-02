@@ -1,24 +1,18 @@
 ---
 import ArchitectureCard from './ArchitectureCard.astro';
-const architectureTags = ['Idempotency', 'Webhooks', 'Queues', 'Observability'];
 const rawBase = import.meta.env.BASE_URL;
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 ---
 
 <section class="hero-shell">
   <div>
-    <p class="section-label">Senior Odoo Integration Engineer</p>
-    <h1>Senior Odoo Integration Engineer</h1>
-    <p>I design and maintain Odoo integrations that connect ERP, CRM, commerce, and analytics systems in production.</p>
-    <p class="hero-philosophy">
-      I build integrations that fail safely, recover automatically, and scale predictably.
-    </p>
+    <p class="section-label">Aman Karn</p>
+    <h1>Odoo Developer &amp; Python Backend Engineer</h1>
+    <p class="hero-philosophy">I develop Odoo modules, customize business workflows, and connect ERP systems with external applications. I also build Django and FastAPI backends.</p>
+    <p class="availability-line">Open to freelance projects, contracts, and full-time roles.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href={`${base}docs/`}>Read Docs</a>
-      <a class="btn btn-ghost" href="#integrations">View Integrations</a>
-    </div>
-    <div class="chip-row" aria-label="Architecture focus tags">
-      {architectureTags.map((tag) => <span class="chip">{tag}</span>)}
+      <a class="btn btn-primary" href={`${base}projects/`}>View my work</a>
+      <a class="btn btn-ghost" href={`${base}contact/`}>Discuss a project</a>
     </div>
   </div>
   <ArchitectureCard />

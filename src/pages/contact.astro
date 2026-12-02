@@ -1,16 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactForm from '../components/contact/ContactForm.astro';
+
+const endpoint = import.meta.env.PUBLIC_CONTACT_PROXY_URL?.trim();
 ---
 
-<BaseLayout title="Contact | Senior Odoo Integration Engineer" description="Contact for backend integration and architecture discussions.">
-  <section class="contact-v2-layout" aria-label="Contact overview and submission form">
+<BaseLayout title="Contact | Aman Karn" description="Contact Aman Karn about freelance Odoo, Python backend, and ERP integration work or full-time engineering roles.">
+  <section class:list={['contact-v2-layout', { 'with-form': endpoint }]} aria-label="Contact options">
     <section class="surface-card contact-v2-profile">
-      <p class="section-label">Contact</p>
-      <h1>Contact — Integration Engineering</h1>
+      <h1>Get in touch</h1>
       <p class="profile-text">
-        I design and stabilize production Odoo integrations with queue-driven processing, idempotent workflows,
-        and reliability-focused backend architecture.
+        I’m open to freelance and contract work in Odoo, Python backends, API integrations, and ERP reporting. I’m also open to full-time backend and integration roles.
       </p>
 
       <div class="profile-links" aria-label="Primary contact links">
@@ -29,20 +29,27 @@ import ContactForm from '../components/contact/ContactForm.astro';
       </div>
 
       <p class="availability-note">
-        Open to backend integration roles and architecture discussions.
+        For project inquiries, include the systems involved, what you want to change, and your expected timeline.
       </p>
     </section>
 
-    <ContactForm />
+    {endpoint && <ContactForm endpoint={endpoint} />}
   </section>
 </BaseLayout>
 
 <style>
   .contact-v2-layout {
     display: grid;
-    grid-template-columns: 1.15fr 1fr;
     gap: 0.85rem;
     align-items: start;
+  }
+
+  .contact-v2-layout.with-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .contact-v2-layout:not(.with-form) {
+    max-width: 46rem;
   }
 
   .contact-v2-profile {
@@ -78,7 +85,7 @@ import ContactForm from '../components/contact/ContactForm.astro';
   }
 
   @media (max-width: 980px) {
-    .contact-v2-layout {
+    .contact-v2-layout.with-form {
       grid-template-columns: 1fr;
     }
   }

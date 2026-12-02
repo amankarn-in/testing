@@ -1,13 +1,25 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ExperienceTimeline from '../components/ExperienceTimeline.astro';
 ---
 
-<BaseLayout title="About | Senior Odoo Integration Engineer" description="Integration architect focused on Odoo, reliability engineering, and backend platform delivery.">
-  <section>
-    <p class="section-label">About</p>
-    <h1>Documentation-first integration engineering for complex ERP ecosystems.</h1>
+<BaseLayout title="About | Aman Karn" description="Aman Karn's experience in Odoo development, Python backends, ERP integrations, and data pipelines.">
+  <section class="page-intro">
+    <h1>About Aman Karn</h1>
     <p>
-      I specialize in building and hardening Odoo connectors across commerce, CRM, and analytics systems with a reliability-first approach.
+      I’m an Odoo developer and Python backend engineer. I work on modules, customization, and integrations, and have developed projects with Django and FastAPI.
     </p>
+  </section>
+
+  <ExperienceTimeline />
+
+  <section class="page-intro">
+    <h2>How I work</h2>
+    <p>I start with which system owns each record. Then I design for what happens when an event arrives twice, a request times out, or two systems disagree about the same data.</p>
+  </section>
+
+  <section class="page-intro">
+    <h2>Building on ERP data work</h2>
+    <p>Working with ERP data, Snowflake, and Power BI led me deeper into data engineering. I’m studying warehouse modeling, ETL and ELT, pipeline orchestration, and data quality.</p>
   </section>
 </BaseLayout>

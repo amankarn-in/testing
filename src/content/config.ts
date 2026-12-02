@@ -34,5 +34,15 @@ const docs = defineCollection({
 
 export const collections = {
   blog,
-  docs
+  docs,
+  projects: defineCollection({
+    loader: glob({ pattern: '*.md', base: './src/content/projects' }),
+    schema: z.object({
+      title: z.string(),
+      description: z.string(),
+      systems: z.array(z.string()),
+      order: z.number(),
+      draft: z.boolean().default(false)
+    })
+  })
 };

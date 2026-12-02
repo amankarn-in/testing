@@ -1,16 +1,23 @@
 ---
-const layers = ['Odoo Core', 'Webhook Engine', 'Queue Worker', 'Snowflake / HubSpot'];
+const layers = [
+  { title: 'Receive', detail: 'Validate incoming webhooks' },
+  { title: 'Process', detail: 'Queue work and retry safely' },
+  { title: 'Verify', detail: 'Reconcile records across systems' }
+];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
-<aside class="architecture-card" aria-label="Integration architecture flow">
-  <p class="section-label">Reference Architecture</p>
-  <div class="architecture-stack">
+<aside class="architecture-card" aria-labelledby="architecture-title">
+  <h2 class="section-label" id="architecture-title">Connector design pattern</h2>
+  <ol class="architecture-stack">
     {
       layers.map((layer) => (
-        <div class="architecture-layer">
-          <span>{layer}</span>
-        </div>
+        <li class="architecture-layer">
+          <strong>{layer.title}</strong>
+          <span>{layer.detail}</span>
+        </li>
       ))
     }
-  </div>
+  </ol>
+  <a href={`${base}docs/odoo-connector-blueprint/`}>Read the connector blueprint</a>
 </aside>
