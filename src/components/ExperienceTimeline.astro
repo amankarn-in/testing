@@ -1,13 +1,40 @@
 ---
 const items = [
   {
+    startDate: '2025-04',
+    startLabel: 'April 2025',
     endDate: '2026-11-19',
-    title: 'Odoo development and integrations at Webkul',
-    summary: 'I customized Odoo and worked on connectors spanning CRM, commerce, and reporting.'
+    endLabel: '19 November 2026',
+    title: 'Software Engineer',
+    company: 'Webkul',
+    summary: 'I built and maintained Python connectors linking Odoo with CRM, BI, and commerce platforms. My work covered REST and JSON-RPC integrations, schema mapping, data synchronization, custom modules, and connector delivery through production support.'
   },
   {
-    endDate: null,
-    title: 'Python Developer Intern at Mobiloitte'
+    startDate: '2024-01',
+    startLabel: 'January 2024',
+    endDate: '2025-03',
+    endLabel: 'March 2025',
+    title: 'Associate Software Engineer',
+    company: 'Webkul',
+    summary: 'I developed Odoo CRM connector modules, investigated client production issues, and migrated modules to newer Odoo versions while preserving existing functionality.'
+  },
+  {
+    startDate: '2023-08',
+    startLabel: 'August 2023',
+    endDate: '2024-01',
+    endLabel: 'January 2024',
+    title: 'Python Developer Intern',
+    company: 'Mobiloitte',
+    summary: 'I developed backend APIs with Python, Django, and Django REST Framework. I also worked on Telegram and WhatsApp bots, connected chatbot workflows with LLMs, and debugged backend and third-party integration issues.'
+  },
+  {
+    startDate: '2022-09',
+    startLabel: 'September 2022',
+    endDate: '2022-12',
+    endLabel: 'December 2022',
+    title: 'Data Science Intern',
+    company: 'DevTown',
+    summary: 'I practiced data manipulation and analysis with Pandas and NumPy, building a foundation in scientific Python and data workflows.'
   }
 ];
 ---
@@ -18,11 +45,13 @@ const items = [
     {
       items.map((item) => (
         <article class="timeline-item">
-          <h3>{item.title}</h3>
-          {item.endDate && (
-            <p class="timeline-period">Ended <time datetime={item.endDate}>19 November 2026</time></p>
-          )}
-          {item.summary && <p>{item.summary}</p>}
+          <h3>{item.title} at {item.company}</h3>
+          <p class="timeline-period">
+            <time datetime={item.startDate}>{item.startLabel}</time>
+            {' to '}
+            <time datetime={item.endDate}>{item.endLabel}</time>
+          </p>
+          <p>{item.summary}</p>
         </article>
       ))
     }
