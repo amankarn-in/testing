@@ -2,7 +2,7 @@
 title: "Odoo Connector Blueprint"
 description: "Reference architecture for production-grade Odoo integration modules."
 pubDate: 2026-02-10
-category: "Architecture"
+category: "Odoo"
 tags: ["Odoo", "Connector", "Queues", "Idempotency"]
 draft: false
 featured: true

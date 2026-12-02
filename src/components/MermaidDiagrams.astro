@@ -1,0 +1,52 @@
+<script type="module" is:inline>
+  const diagrams = [...document.querySelectorAll('.mermaid')];
+  // Fenced blocks and existing HTML diagrams share the same client-only renderer.
+  for (const code of document.querySelectorAll('pre code.language-mermaid')) {
+    const diagram = document.createElement('div');
+    diagram.className = 'mermaid';
+    diagram.textContent = code.textContent;
+    code.closest('pre').replaceWith(diagram);
+    diagrams.push(diagram);
+  }
+  for (const diagram of diagrams) {
+    const details = document.createElement('details');
+    details.className = 'diagram-source';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Diagram text source';
+    const pre = document.createElement('pre');
+    const code = document.createElement('code');
+    code.textContent = diagram.textContent.trim();
+    pre.append(code);
+    details.append(summary, pre);
+    diagram.after(details);
+  }
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs');
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: 'base',
+        themeVariables: {
+          primaryColor: '#0f0f12', primaryBorderColor: '#2a2a2a',
+          primaryTextColor: '#e6edf3', lineColor: '#a8d7bc',
+          fontFamily: 'system-ui, sans-serif'
+        },
+        flowchart: { curve: 'basis', padding: 12 }
+      });
+      for (const diagram of diagrams) {
+        try {
+          await mermaid.run({ nodes: [diagram] });
+          const svg = diagram.querySelector('svg');
+          if (svg && !svg.getAttribute('aria-label') && !svg.getAttribute('aria-labelledby')) {
+            svg.setAttribute('aria-label', 'Architecture diagram; text source is available below.');
+          }
+        } catch {
+          diagram.textContent = 'Diagram unavailable. Read its text source below.';
+        }
+      }
+    } catch {
+      for (const diagram of diagrams) diagram.textContent = 'Diagram unavailable. Read its text source below.';
+    }
+  }
+</script>

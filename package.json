@@ -10,7 +10,14 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test:contact": "node --test workers/contact-worker.test.js",
+    "worker:check": "wrangler deploy --config workers/contact-proxy/wrangler.toml --dry-run",
+    "worker:deploy": "wrangler deploy --config workers/contact-proxy/wrangler.toml",
+    "worker:dev": "wrangler dev --config workers/contact-proxy/wrangler.toml --ip 127.0.0.1 --port 8787 --var ALLOWED_ORIGINS:http://localhost:4321,http://127.0.0.1:4321",
+    "dev:contact": "PUBLIC_CONTACT_PROXY_URL=http://127.0.0.1:8787/contact astro dev",
+    "package:labs": "node scripts/package-labs.mjs",
+    "test:labs": "python3 -m unittest discover -s examples/erp-pipeline -v"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
@@ -21,6 +28,12 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.170.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "^8.23.1"
+    }
   }
 }

@@ -1,0 +1,26 @@
+<script>
+  for (const pre of document.querySelectorAll<HTMLElement>('.content-article pre')) {
+    if (pre.querySelector('.language-mermaid')) continue;
+    const code = pre.querySelector('code');
+    if (!code) continue;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+    pre.before(wrapper);
+    wrapper.append(pre);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-code';
+    button.textContent = 'Copy code';
+    button.setAttribute('aria-label', 'Copy code block');
+    wrapper.prepend(button);
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Select code to copy';
+      }
+      setTimeout(() => { button.textContent = 'Copy code'; }, 2500);
+    });
+  }
+</script>

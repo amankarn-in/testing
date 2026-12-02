@@ -1,0 +1,89 @@
+---
+interface Entry {
+  title: string;
+  description: string;
+  href: string;
+  tags: string[];
+  metadata: string;
+  category?: string;
+}
+interface Props { entries: Entry[]; label: string; }
+const { entries, label } = Astro.props;
+const tags = [...new Set(entries.flatMap((entry) => entry.tags))].sort((a,b) => a.localeCompare(b));
+const categories = [...new Set(entries.flatMap((entry) => entry.category ? [entry.category] : []))].sort();
+---
+
+<content-browser>
+  <form class="content-controls" role="search" aria-label={`Search ${label}`} hidden>
+    <label>Search {label}<input type="search" name="query" placeholder="Title, topic, or technology" autocomplete="off" /></label>
+    {categories.length > 1 && <label>Category<select name="category" aria-label="Category"><option value="">All categories</option>{categories.map((category) => <option>{category}</option>)}</select></label>}
+    <label>Tag<select name="tag" aria-label="Tag"><option value="">All tags</option>{tags.map((tag) => <option value={tag.toLowerCase()}>{tag}</option>)}</select></label>
+    <button type="reset" class="btn btn-ghost">Clear filters</button>
+  </form>
+  <p class="search-status" role="status" aria-live="polite" hidden></p>
+  <div class="feature-grid blog-grid">
+    {entries.map((entry) => (
+      <article class="surface-card content-result" data-category={entry.category ?? ''} data-tags={JSON.stringify(entry.tags.map((tag) => tag.toLowerCase()))}>
+        <p class="meta-line">{entry.metadata}</p>
+        <h2><a href={entry.href}>{entry.title}</a></h2>
+        <p>{entry.description}</p>
+        <div class="chip-row">{entry.tags.map((tag) => <span class="chip">{tag}</span>)}</div>
+      </article>
+    ))}
+  </div>
+  <p class="empty-results" hidden>No matches. Try another search or clear the filters.</p>
+</content-browser>
+
+<script>
+  class ContentBrowser extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form');
+      const status = this.querySelector<HTMLElement>('.search-status');
+      const empty = this.querySelector<HTMLElement>('.empty-results');
+      if (!form || !status || !empty) return;
+      const results = [...this.querySelectorAll<HTMLElement>('.content-result')];
+      const query = form.elements.namedItem('query') as HTMLInputElement;
+      const tag = form.elements.namedItem('tag') as HTMLSelectElement;
+      const category = form.elements.namedItem('category') as HTMLSelectElement | null;
+      const url = new URL(location.href);
+      query.value = url.searchParams.get('q') ?? '';
+      tag.value = url.searchParams.get('tag') ?? '';
+      if (category) category.value = url.searchParams.get('category') ?? '';
+      const apply = () => {
+        const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        let count = 0;
+        for (const result of results) {
+          const text = result.textContent?.toLowerCase() ?? '';
+          const tags = JSON.parse(result.dataset.tags ?? '[]') as string[];
+          const matches = words.every((word) => text.includes(word)) && (!tag.value || tags.includes(tag.value)) && (!category?.value || result.dataset.category === category.value);
+          result.hidden = !matches;
+          if (matches) count++;
+        }
+        status.textContent = `${count} ${count === 1 ? 'result' : 'results'}`;
+        empty.hidden = count > 0;
+        for (const [key, value] of [['q', query.value.trim()], ['tag', tag.value], ['category', category?.value ?? '']]) {
+          if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
+        }
+        history.replaceState({}, '', url);
+      };
+      form.addEventListener('submit', (event) => event.preventDefault());
+      form.addEventListener('input', apply);
+      form.addEventListener('change', apply);
+      form.addEventListener('reset', () => { query.value = ''; tag.value = ''; if (category) category.value = ''; apply(); });
+      form.hidden = false;
+      status.hidden = false;
+      apply();
+    }
+  }
+  if (!customElements.get('content-browser')) customElements.define('content-browser', ContentBrowser);
+</script>
+
+<style>
+  content-browser { display: block; }
+  .content-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: end; gap: 0.8rem; }
+  label { display: grid; gap: 0.35rem; flex: 1 1 10rem; }
+  label:first-child { flex-grow: 2; }
+  input, select { width: 100%; min-height: 2.7rem; padding: 0.6rem; border: 1px solid var(--border); border-radius: 0.4rem; background: var(--surface); color: var(--text); font: inherit; }
+  button { min-height: 2.7rem; font: inherit; cursor: pointer; }
+  .search-status { color: var(--text-muted); }
+</style>

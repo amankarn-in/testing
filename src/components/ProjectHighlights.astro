@@ -14,7 +14,8 @@ const projects = showDetails ? allProjects : allProjects.slice(0, 3);
 <div class:list={['project-grid', { 'project-grid-detail': showDetails }]}>
   {projects.map((project) => (
     <article class="surface-card project-card">
-      <p class="meta-line">{project.data.systems.join(' / ')}</p>
+      <p class="meta-line">{project.data.kind}</p>
+      <p>{project.data.systems.join(' / ')}</p>
       {showDetails ? <h2>{project.data.title}</h2> : <h3>{project.data.title}</h3>}
       <p>{project.data.description}</p>
       <a href={`${base}projects/${project.id}/`} aria-label={`Read about ${project.data.title}`}>Read project notes</a>

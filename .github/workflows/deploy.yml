@@ -26,7 +26,7 @@ jobs:
         uses: withastro/action@v6
         with:
           node-version: '24'
-          build-cmd: npm run check && npm run build
+          build-cmd: npm run test:contact && npm run test:labs && npm run worker:check && npm run check && npm run build
         env:
           PUBLIC_CONTACT_PROXY_URL: ${{ vars.PUBLIC_CONTACT_PROXY_URL }}
 

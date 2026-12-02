@@ -1,0 +1,5 @@
+order_id,order_date,currency,amount_cents,status,updated_at
+101,2026-11-01,INR,120000,confirmed,2026-11-01T12:00:00Z
+102,2026-11-02,INR,90000,confirmed,2026-11-04T12:00:00Z
+103,2026-11-03,USD,4500,cancelled,2026-11-03T12:00:00Z
+104,2026-11-04,USD,6000,confirmed,2026-11-04T12:00:00Z

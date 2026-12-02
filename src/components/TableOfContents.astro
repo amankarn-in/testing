@@ -1,0 +1,28 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props { headings: MarkdownHeading[] }
+const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth === 3);
+---
+
+{headings.length > 1 && (
+  <nav class="article-toc" aria-label="On this page">
+    <details open={headings.length <= 8}>
+      <summary>On this page</summary>
+      <ul>
+        {headings.map((heading) => (
+          <li class:list={{ 'toc-child': heading.depth === 3 }}>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </nav>
+)}
+
+<style>
+  .article-toc { margin-block: 1.25rem; padding: 1rem; border: 1px solid var(--border); border-radius: 0.6rem; }
+  summary { cursor: pointer; font-weight: 600; }
+  ul { list-style: none; padding: 0; margin-bottom: 0; }
+  li { margin-block: 0.4rem; }
+  .toc-child { padding-left: 1rem; }
+</style>

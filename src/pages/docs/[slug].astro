@@ -2,6 +2,9 @@
 import type { CollectionEntry } from 'astro:content';
 import { getCollection, render } from 'astro:content';
 import ContentLayout from '../../layouts/ContentLayout.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import RelatedContent from '../../components/RelatedContent.astro';
+import { readingMinutes } from '../../lib/content';
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs', ({ data }) => !data.draft);
@@ -27,10 +30,12 @@ const grouped = allDocs.reduce<Record<string, CollectionEntry<'docs'>[]>>((acc, 
   return acc;
 }, {});
 
-const { Content } = await render(doc);
+const { Content, headings } = await render(doc);
 const rawBase = import.meta.env.BASE_URL;
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 const currentSlug = doc.id.replace(/\.(md|mdx)$/i, '');
+const related = allDocs.filter((entry) => entry.id !== doc.id && (entry.data.category === doc.data.category || entry.data.tags.some((tag) => doc.data.tags.includes(tag))))
+  .slice(0,3).map((entry) => ({title: entry.data.title, description: entry.data.description, href: `${base}docs/${entry.id}/`}));
 ---
 
 <ContentLayout title={`${doc.data.title} | Docs`} description={doc.data.description} enableMermaid>
@@ -47,7 +52,7 @@ const currentSlug = doc.id.replace(/\.(md|mdx)$/i, '');
                 const href = `${base}docs/${slug}/`;
                 return (
                   <li>
-                    <a href={href} class={slug === currentSlug ? 'active' : undefined}>{entry.data.title}</a>
+                    <a href={href} class={slug === currentSlug ? 'active' : undefined} aria-current={slug === currentSlug ? 'page' : undefined}>{entry.data.title}</a>
                   </li>
                 );
               })
@@ -58,13 +63,16 @@ const currentSlug = doc.id.replace(/\.(md|mdx)$/i, '');
     }
   </Fragment>
 
-  <p><a href={`${base}docs/`}>← Back to Docs</a></p>
+  <nav aria-label="Breadcrumb"><a href={`${base}docs/`}>Docs</a> / <span>{doc.data.title}</span></nav>
   <p class="meta-line">{doc.data.category}</p>
   <h1>{doc.data.title}</h1>
   <p>{doc.data.description}</p>
+  <p class="meta-line">{readingMinutes(doc.body)} min read</p>
+  {doc.data.updatedDate && <p class="meta-line">Updated <time datetime={doc.data.updatedDate.toISOString()}>{doc.data.updatedDate.toLocaleDateString('en-US', { dateStyle: 'long' })}</time></p>}
   <div class="chip-row">
     {doc.data.tags.map((tag) => <span class="chip">{tag}</span>)}
   </div>
-  <hr />
+  <TableOfContents headings={headings} />
   <Content />
+  <RelatedContent entries={related} />
 </ContentLayout>

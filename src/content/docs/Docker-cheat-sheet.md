@@ -2,7 +2,7 @@
 title: "Docker Short Notes & Cheat Sheet"
 description: "Reference guide and cheat sheet for DevOps Engineers on Docker basics, architecture, commands, and volumes."
 pubDate: 2026-07-29
-category: "Architecture"
+category: "Infrastructure"
 tags: ["Docker", "DevOps", "Containerization", "Infrastructure", "CheatSheet"]
 draft: false
 featured: false

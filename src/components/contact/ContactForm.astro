@@ -61,13 +61,6 @@ const { endpoint } = Astro.props;
       form.setAttribute('aria-busy', String(isSubmitting));
     };
 
-    const generateRequestId = () => {
-      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-        return crypto.randomUUID();
-      }
-      return `req-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-    };
-
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (submitButton.disabled || !form.reportValidity()) return;
@@ -98,9 +91,9 @@ const { endpoint } = Astro.props;
       // Retrying the same message keeps its identity after a lost response.
       const fingerprint = JSON.stringify(fields);
       if (pendingSubmission?.fingerprint !== fingerprint) {
-        pendingSubmission = { fingerprint, requestId: generateRequestId(), timestamp: new Date().toISOString() };
+        pendingSubmission = { fingerprint, requestId: crypto.randomUUID(), timestamp: new Date().toISOString() };
       }
-      const payload = { ...fields, requestId: pendingSubmission.requestId, timestamp: pendingSubmission.timestamp };
+      const payload = { ...fields, company: '', requestId: pendingSubmission.requestId, timestamp: pendingSubmission.timestamp };
 
       setSubmitting(true);
       setState('sending', 'Submitting message...');
@@ -118,12 +111,13 @@ const { endpoint } = Astro.props;
 
         const data = await response.json().catch(() => ({}));
         if (!response.ok || data?.ok !== true) {
-          throw new Error(typeof data?.error === 'string' ? data.error : 'Submission failed.');
+          setState('error', typeof data?.error === 'string' ? data.error : 'Unable to confirm delivery. Please email dev@amankarn.in.');
+          return;
         }
 
         form.reset();
         pendingSubmission = undefined;
-        setState('success', data?.status === 'duplicate' ? 'Already received. No duplicate created.' : 'Message sent successfully.');
+        setState('success', data?.status === 'duplicate' ? 'Your message was already received.' : 'Message submitted. I’ll reply by email.');
       } catch (error) {
         setState('error', 'Unable to confirm delivery. Retry this message or email dev@amankarn.in.');
       } finally {

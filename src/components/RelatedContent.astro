@@ -1,0 +1,21 @@
+---
+interface Props {
+  entries: { title: string; description: string; href: string }[];
+  title?: string;
+}
+const { entries, title = 'Related reading' } = Astro.props;
+---
+{entries.length > 0 && (
+  <section class="related-content" aria-label={title}>
+    <h2>{title}</h2>
+    <ul>
+      {entries.map((entry) => <li><a href={entry.href}>{entry.title}</a><p>{entry.description}</p></li>)}
+    </ul>
+  </section>
+)}
+<style>
+  .related-content { border-top: 1px solid var(--border); margin-top: 2rem; }
+  ul { list-style: none; padding: 0; }
+  li { margin-block: 1rem; }
+  p { color: var(--text-muted); margin-top: 0.3rem; }
+</style>

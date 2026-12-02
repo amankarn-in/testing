@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const labs = (await getCollection('projects', ({ data }) => !data.draft && data.kind === 'Engineering lab')).sort((a,b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="Data Engineering | Aman Karn" description="My developing data engineering specialization, including a runnable Python and SQL lab for incremental ERP reporting.">
+  <section class="page-intro">
+    <p class="section-label">Developing specialization</p>
+    <h1>From ERP data to analytical systems.</h1>
+    <p>My work with ERP integrations, Power BI, and Snowflake led me to explore data engineering in depth. I’m building on that experience through reproducible projects in ingestion, transformation, and data quality.</p>
+  </section>
+  <section>
+    <h2 class="section-heading">Working examples</h2>
+    <div class="feature-grid">
+      {labs.map((lab) => <article class="surface-card"><p class="meta-line">{lab.data.kind}</p><h3><a href={`${base}projects/${lab.id}/`}>{lab.data.title}</a></h3><p>{lab.data.description}</p><p>{lab.data.systems.join(' / ')}</p></article>)}
+    </div>
+  </section>
+  <section class="experience-summary">
+    <h2>What I’m studying</h2>
+    <div><p>SQL modeling, incremental extraction, ETL and ELT, orchestration, late-arriving data, and warehouse quality checks.</p><p>I’ll add cloud warehouse and orchestration implementations as they are completed.</p></div>
+  </section>
+  <section class="page-intro"><h2>Earlier reporting work</h2><p>I worked on a Power BI connector and Snowflake pipelines for ERP data. <a href={`${base}projects/erp-reporting/`}>Read about that integration work</a>.</p></section>
+</BaseLayout>

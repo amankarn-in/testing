@@ -2,6 +2,9 @@
 import type { CollectionEntry } from 'astro:content';
 import { getCollection, render } from 'astro:content';
 import ContentLayout from '../../layouts/ContentLayout.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import RelatedContent from '../../components/RelatedContent.astro';
+import { readingMinutes, tagSlug } from '../../lib/content';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -13,19 +16,27 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props as { post: CollectionEntry<'blog'> };
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const otherPosts = await getCollection('blog', ({ data }) => !data.draft);
+const related = otherPosts.filter((entry) => entry.id !== post.id)
+  .map((entry) => ({ entry, score: entry.data.tags.filter((tag) => post.data.tags.some((other) => other.toLowerCase() === tag.toLowerCase())).length }))
+  .filter(({ score }) => score > 0)
+  .sort((a,b) => b.score - a.score || b.entry.data.pubDate.getTime() - a.entry.data.pubDate.getTime())
+  .slice(0,3).map(({ entry }) => ({title: entry.data.title, description: entry.data.description, href: `${import.meta.env.BASE_URL}blog/${entry.id}/`}));
 const rawBase = import.meta.env.BASE_URL;
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 ---
 
-<ContentLayout title={`${post.data.title} | Blog`} description={post.data.description} enableMermaid>
-  <p><a href={`${base}blog/`}>← Back to Blog</a></p>
-  <p class="meta-line">{post.data.pubDate.toLocaleDateString('en-US', { dateStyle: 'long' })}</p>
+<ContentLayout title={`${post.data.title} | Aman Karn`} description={post.data.description} enableMermaid article={{title: post.data.title, published: post.data.pubDate.toISOString(), updated: post.data.updatedDate?.toISOString()}}>
+  <nav aria-label="Breadcrumb"><a href={`${base}blog/`}>Blog</a> / <span>{post.data.title}</span></nav>
+  <p class="meta-line"><time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString('en-US', { dateStyle: 'long' })}</time> / {readingMinutes(post.body)} min read</p>
+  {post.data.updatedDate && <p class="meta-line">Updated <time datetime={post.data.updatedDate.toISOString()}>{post.data.updatedDate.toLocaleDateString('en-US', { dateStyle: 'long' })}</time></p>}
   <h1>{post.data.title}</h1>
   <p>{post.data.description}</p>
   <div class="chip-row">
-    {post.data.tags.map((tag) => <span class="chip">{tag}</span>)}
+    {post.data.tags.map((tag) => <a class="chip" href={`${base}blog/tags/${encodeURIComponent(tagSlug(tag))}/`}>{tag}</a>)}
   </div>
-  <hr />
+  <TableOfContents headings={headings} />
   <Content />
+  <RelatedContent entries={related} />
 </ContentLayout>

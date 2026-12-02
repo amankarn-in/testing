@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import ContentLayout from '../../layouts/ContentLayout.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
@@ -8,15 +9,18 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props as { project: CollectionEntry<'projects'> };
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <ContentLayout title={`${project.data.title} | Aman Karn`} description={project.data.description} enableMermaid>
   <nav aria-label="Breadcrumb"><a href={`${base}projects/`}>Projects</a> / <span>{project.data.title}</span></nav>
   <h1>{project.data.title}</h1>
+  <p class="meta-line">{project.data.kind}</p>
   <p>{project.data.description}</p>
   <p class="meta-line">{project.data.systems.join(' / ')}</p>
+  {project.data.artifact && <p><a class="btn btn-ghost" href={`${base}${project.data.artifact.replace(/^\//, '')}`} download>Download source and fixtures</a></p>}
+  <TableOfContents headings={headings} />
   <Content />
   <hr />
   <p><a href={`${base}contact/`}>Discuss a related project</a></p>

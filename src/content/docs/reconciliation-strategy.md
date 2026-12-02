@@ -2,7 +2,7 @@
 title: "Data Reconciliation Strategy"
 description: "Approach for maintaining ERP-to-platform data integrity at scale."
 pubDate: 2026-01-30
-category: "Operations"
+category: "Integrations"
 tags: ["Reconciliation", "Data Integrity", "Observability"]
 draft: false
 featured: true

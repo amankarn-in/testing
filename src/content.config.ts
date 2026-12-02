@@ -11,6 +11,7 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     featured: z.boolean().default(false)
@@ -26,6 +27,7 @@ const docs = defineCollection({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),
@@ -43,6 +45,8 @@ export const collections = {
       description: z.string(),
       systems: z.array(z.string()),
       order: z.number(),
+      kind: z.enum(['Professional work', 'Personal project', 'Engineering lab']).default('Professional work'),
+      artifact: z.string().startsWith('/downloads/').optional(),
       draft: z.boolean().default(false)
     })
   })

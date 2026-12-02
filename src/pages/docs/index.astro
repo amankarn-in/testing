@@ -1,36 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-
-const docs = (await getCollection('docs', ({ data }) => !data.draft)).sort((a, b) => {
-  const categorySort = a.data.category.localeCompare(b.data.category);
-  return categorySort !== 0
-    ? categorySort
-    : b.data.pubDate.getTime() - a.data.pubDate.getTime();
-});
-const rawBase = import.meta.env.BASE_URL;
-const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
-const toSlug = (id: string) => id.replace(/\.(md|mdx)$/i, '');
+import ContentBrowser from '../../components/ContentBrowser.astro';
+const docs = (await getCollection('docs', ({ data }) => !data.draft)).sort((a,b) => a.data.category.localeCompare(b.data.category) || a.data.title.localeCompare(b.data.title));
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const entries = docs.map((doc) => ({title: doc.data.title, description: doc.data.description, tags: doc.data.tags, href: `${base}docs/${doc.id}/`, metadata: doc.data.category, category: doc.data.category}));
 ---
-
-<BaseLayout title="Integration Docs | Aman Karn" description="Technical references for Odoo connector design, reconciliation, and operational reliability.">
-  <section>
-    <p class="section-label">Docs</p>
-    <h1>Integration documentation and implementation playbooks.</h1>
-  </section>
-
-  <section class="feature-grid docs-grid">
-    {
-      docs.map((doc) => (
-        <article class="surface-card">
-          <p class="meta-line">{doc.data.category}</p>
-          <h2><a href={`${base}docs/${toSlug(doc.id)}/`}>{doc.data.title}</a></h2>
-          <p>{doc.data.description}</p>
-          <div class="chip-row">
-            {doc.data.tags.map((tag) => <span class="chip">{tag}</span>)}
-          </div>
-        </article>
-      ))
-    }
-  </section>
+<BaseLayout title="Technical Docs | Aman Karn" description="Guides for Odoo connectors, Python pipelines, integration reliability, and infrastructure.">
+  <section class="page-intro"><h1>Technical documentation</h1><p>Implementation guides and references for the systems I work with.</p></section>
+  <ContentBrowser entries={entries} label="documentation" />
 </BaseLayout>

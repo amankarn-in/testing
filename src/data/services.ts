@@ -62,7 +62,7 @@ export const services = [
       'API documentation and a deployment handover.'
     ],
     questions: 'Describe the application, current codebase, database, hosting environment, and features you need.',
-    related: 'erp-reporting',
-    relatedTitle: 'Related ERP data integration work'
+    related: 'django-bookstore',
+    relatedTitle: 'BookStore with Django and REST APIs'
   }
 ];

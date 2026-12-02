@@ -14,6 +14,9 @@
   box-sizing: border-box;
 }
 
+[hidden] { display: none !important; }
+html { scroll-padding-top: 9rem; }
+
 html,
 body {
   margin: 0;
@@ -447,6 +450,12 @@ h2 {
 .content-article code {
   font-family: "IBM Plex Mono", "Fira Code", monospace;
 }
+
+.code-block { position: relative; margin-block: 1rem; }
+.code-block pre { margin: 0; padding-top: 3rem; }
+.copy-code { position: absolute; right: 0.5rem; top: 0.5rem; border: 1px solid var(--border); border-radius: 0.3rem; padding: 0.3rem 0.55rem; background: var(--surface); color: var(--text); font: inherit; font-size: 0.8rem; cursor: pointer; }
+.diagram-source { margin-top: -1rem; margin-bottom: 1.5rem; }
+.diagram-source summary { color: var(--text-muted); cursor: pointer; }
 
 .mermaid {
   background: #0f0f12;

@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ContentBrowser from '../../../components/ContentBrowser.astro';
+import { readingMinutes, tagSlug } from '../../../lib/content';
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const tags = [...new Map(posts.flatMap((post) => post.data.tags).map((tag) => [tagSlug(tag), tag])).values()];
+  return tags.map((tag) => ({params: {tag: tagSlug(tag)}, props: { tag, posts: posts.filter((post) => post.data.tags.some((value) => tagSlug(value) === tagSlug(tag))) }}));
+}
+const { tag, posts } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const entries = posts.sort((a,b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()).map((post) => ({title: post.data.title, description: post.data.description, tags: post.data.tags, href: `${base}blog/${post.id}/`, metadata: `${readingMinutes(post.body)} min read`}));
+---
+<BaseLayout title={`${tag} Articles | Aman Karn`} description={`Engineering notes about ${tag} by Aman Karn.`}>
+  <section class="page-intro"><nav aria-label="Breadcrumb"><a href={`${base}blog/`}>Blog</a> / <span>{tag}</span></nav><h1>Articles about {tag}</h1></section>
+  <ContentBrowser entries={entries} label="articles" />
+</BaseLayout>

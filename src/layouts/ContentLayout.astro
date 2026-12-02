@@ -1,21 +1,24 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import CodeTools from '../components/CodeTools.astro';
 
 interface Props {
   title: string;
   description: string;
   enableMermaid?: boolean;
+  article?: { title: string; published: string; updated?: string };
 }
 
-const { title, description, enableMermaid = false } = Astro.props;
+const { title, description, enableMermaid = false, article } = Astro.props;
 const hasSidebar = Astro.slots.has('sidebar');
 ---
 
-<BaseLayout title={title} description={description} enableMermaid={enableMermaid}>
+<BaseLayout title={title} description={description} enableMermaid={enableMermaid} article={article}>
   <div class:list={["content-layout", hasSidebar && 'with-sidebar']}>
     {hasSidebar && <aside class="content-sidebar"><slot name="sidebar" /></aside>}
     <article class="content-article">
       <slot />
     </article>
   </div>
+  <CodeTools />
 </BaseLayout>
