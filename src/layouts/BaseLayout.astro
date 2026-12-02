@@ -103,10 +103,11 @@ const navLinks = [
     {
       enableMermaid && (
         <script type="module" is:inline>
-          import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+          import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs';
 
           mermaid.initialize({
             startOnLoad: true,
+            securityLevel: 'strict',
             theme: 'base',
             themeVariables: {
               primaryColor: '#0f0f12',

@@ -59,11 +59,11 @@ const sitemapUrl = `${import.meta.env.BASE_URL}sitemap-index.xml`;
     {
       enableMermaid && (
         <script type="module" is:inline>
-          import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+          import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs';
 
           mermaid.initialize({
             startOnLoad: false,
-            securityLevel: 'loose',
+            securityLevel: 'strict',
             theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default'
           });
 

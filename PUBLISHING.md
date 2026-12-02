@@ -1,5 +1,11 @@
 # Publishing content
 
+Use Node 24 for local development (`nvm use` reads `.nvmrc`), then install
+the locked dependencies with `npm ci`. Deployment uses Node 24 and runs
+`npm run check` before building; type errors prevent publication.
+
+Collection schemas live in `src/content.config.ts`.
+
 Create blog posts in `src/content/blog/` as Markdown files with a lowercase,
 hyphenated filename. The filename becomes `/blog/<filename>/`.
 
